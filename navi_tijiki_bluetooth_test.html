@@ -260,7 +260,7 @@
   const BLE_CHAR_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 
   // M5 → HTML（現在方位の受信）
-  const BLE_NOTIFY_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  //const BLE_NOTIFY_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
   
   // ---- DOM ----
   const statusDot = document.getElementById('statusDot');
@@ -539,27 +539,17 @@ document.getElementById('btnBleConnect')
 
       // サービス取得
       const service = await server.getPrimaryService(BLE_SERVICE_UUID);
-
-      // HTML → M5（目的地方向を送る）
-      log('RX取得開始');
-
+      log('Characteristic取得開始');
       bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
-
-      log('RX取得成功');
+      log('Characteristic取得成功');
       
-      // M5 → HTML（現在の方位を受け取る）
-      log('TX取得開始');
-      const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
-      
-      log('TX取得成功');
-      
-      // Notifyの受信を開始
       log('Notify開始');
-      await notifyChar.startNotifications();
+      await bleChar.startNotifications();
       log('Notify開始成功');
 
+
       // M5からデータが届いたときの処理
-      notifyChar.addEventListener('characteristicvaluechanged', (event) => {
+      bleChar.addEventListener('characteristicvaluechanged', (event) => {
         const value = new TextDecoder().decode(event.target.value);
 
         log('M5から受信: ' + value);
