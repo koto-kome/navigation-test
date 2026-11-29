@@ -536,7 +536,19 @@ document.getElementById('btnBleConnect')
       log('GATT接続成功');
 
       // サービス取得
-      const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+      const services = await server.getPrimaryServices();
+      log('取得できたService数: ' + services.length);
+      for (const s of services) {
+        log('認識Service UUID: ' + s.uuid);
+      }
+      const service = services.find(
+        s => s.uuid.toLowerCase() === BLE_SERVICE_UUID.toLowerCase()
+      );
+      if (!service) {
+        throw new Error('指定したServiceが見つかりません');
+      }
+
+      log('Service取得成功');
       log('Characteristic取得開始');
       const characteristics = await service.getCharacteristics();
       log('Characteristic数: ' + characteristics.length);
