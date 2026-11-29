@@ -538,9 +538,34 @@ document.getElementById('btnBleConnect')
       log('GATT接続成功');
 
       // サービス取得
-      const service = await server.getPrimaryService(
-        BLE_SERVICE_UUID
-      );
+      const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+
+      // HTML → M5（目的地方向を送る）
+      bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
+
+      // M5 → HTML（現在の方位を受け取る）
+      const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
+
+      // Notifyの受信を開始
+      await notifyChar.startNotifications();
+
+      // M5からデータが届いたときの処理
+      notifyChar.addEventListener('characteristicvaluechanged', (event) => {
+        const value = new TextDecoder().decode(event.target.value);
+
+        log('M5から受信: ' + value);
+
+        if (value.startsWith('HEADING:')) {
+          const heading = parseFloat(value.substring(8));
+
+          if (!isNaN(heading)) {
+            selfHeadingDeg = heading;
+            update();
+          }
+        }
+      });
+
+      log('接続完了！ナビ連動中');
 
       log('サービス取得成功');
 
