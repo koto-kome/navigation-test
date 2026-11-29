@@ -544,8 +544,13 @@ document.getElementById('btnBleConnect')
       log('Characteristic取得成功');
       
       log('Notify開始');
-      await bleChar.startNotifications();
-      log('Notify開始成功');
+      try {
+        await bleChar.startNotifications();
+        log('Notify開始成功');
+      } catch(e) {
+        log('Notify開始失敗: ' + e.name + ' / ' + e.message);
+        throw e;
+      }
 
 
       // M5からデータが届いたときの処理
