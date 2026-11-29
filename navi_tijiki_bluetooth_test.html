@@ -560,6 +560,8 @@ document.getElementById('btnBleConnect')
 
           if (!isNaN(heading)) {
             selfHeadingDeg = heading;
+            selfHeadingEl.textContent = heading.toFixed(1) + '°';
+            log('M5の方位を受信: ' + heading.toFixed(1) + '°');
             update();
           }
         }
