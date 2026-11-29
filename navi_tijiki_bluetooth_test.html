@@ -540,8 +540,21 @@ document.getElementById('btnBleConnect')
       // サービス取得
       const service = await server.getPrimaryService(BLE_SERVICE_UUID);
       log('Characteristic取得開始');
-      bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
-      log('Characteristic取得成功');
+      const characteristics = await service.getCharacteristics();
+      log('Characteristic数: ' + characteristics.length);
+      for (const c of characteristics) {
+        log('認識UUID: ' + c.uuid +' / Notify: ' + c.properties.notify +' / Write: ' + c.properties.write);
+      }
+
+bleChar = characteristics.find(
+  c => c.uuid.toLowerCase() === BLE_CHAR_UUID.toLowerCase()
+);
+
+if (!bleChar) {
+  throw new Error('目的のCharacteristicが見つかりません');
+}
+
+log('Characteristic取得成功');
       
       log('Notify開始');
       try {
