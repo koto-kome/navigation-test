@@ -361,6 +361,7 @@ async function sendTargetBearing(bearing){
 
  //////
   // ---- メイン更新処理 ----
+
 function update(){
 
   if(selfLat == null || selfLng == null){
@@ -391,7 +392,7 @@ function update(){
     targetLat, targetLng
   );
 
-  // 方位を表示
+  // 目的地方位を表示
   bearingEl.textContent = bearing.toFixed(1) + '°';
 
   // 距離を表示
@@ -400,13 +401,25 @@ function update(){
       ? dist.toFixed(0) + ' m'
       : (dist / 1000).toFixed(2) + ' km';
 
-  // 中央の表示と針
-  diffDegEl.textContent = bearing.toFixed(0) + '°';
-  needleWrap.style.transform = `rotate(${bearing}deg)`;
+  // M5からの現在方位がまだ届いていない場合
+  if(selfHeadingDeg == null){
+    diffDegEl.textContent = '--°';
+    return;
+  }
+
+  // 目的地方位と現在方位の差を計算
+  const diff = (bearing - selfHeadingDeg + 540) % 360 - 180;
+
+  // 差分角度を表示
+  diffDegEl.textContent = diff.toFixed(0) + '°';
+
+  // 針を回転
+  needleWrap.style.transform = `rotate(${diff}deg)`;
 
   // 子機へ目的地方位を送信
   sendTargetBearing(bearing);
 }
+
   // ---- センサー開始 ----
   // ---- GPS開始 ----
 function startSensors(){
