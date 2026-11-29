@@ -552,12 +552,11 @@ document.getElementById('btnBleConnect')
       const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
       
       log('TX取得成功');
+      
       // Notifyの受信を開始
+      log('Notify開始');
       await notifyChar.startNotifications();
       log('Notify開始成功');
-
-      // Notifyの受信を開始
-      await notifyChar.startNotifications();
 
       // M5からデータが届いたときの処理
       notifyChar.addEventListener('characteristicvaluechanged', (event) => {
@@ -588,9 +587,7 @@ document.getElementById('btnBleConnect')
       update();
 
       }catch(e){
-
-        log('接続失敗: ' + e.message);
-
+        log('接続失敗: ' + e.name + ' / ' + e.message);
       }
     });
 
