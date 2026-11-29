@@ -254,8 +254,13 @@
   //const BLE_SERVICE_UUID = '0000ffe0-0000-1000-8000-00805f9b34fb'; // ←実機のUUIDに置き換え
   //const BLE_CHAR_UUID    = '0000ffe1-0000-1000-8000-00805f9b34fb'; // ←実機のUUIDに置き換え
 
-  const BLE_SERVICE_UUID ='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const BLE_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+
+  // HTML → M5（目的地方位の送信）
   const BLE_CHAR_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+
+  // M5 → HTML（現在方位の受信）
+  const BLE_NOTIFY_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
   
   // ---- DOM ----
   const statusDot = document.getElementById('statusDot');
@@ -540,12 +545,34 @@ document.getElementById('btnBleConnect')
       log('サービス取得成功');
 
       // キャラクタリスティック取得
-      bleChar = await service.getCharacteristic(
-        BLE_CHAR_UUID
-      );
+     // HTML → M5への送信用
+  bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
+  log('送信用Characteristic取得成功');
 
-      log('キャラクタリスティック取得成功');
-      log('Bluetooth接続完了。目的地方位を送信できます。');
+  // M5 → HTMLへの受信用
+  const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
+
+  await notifyChar.startNotifications();
+
+  notifyChar.addEventListener('characteristicvaluechanged', (event) => {
+  const receivedData = new TextDecoder().decode(event.target.value);
+
+  if (receivedData.startsWith('HEADING:')) {
+    const heading = parseFloat(receivedData.substring(8));
+
+    if (Number.isFinite(heading) && heading >= 0 && heading < 360) {
+      selfHeadingDeg = heading;
+
+      selfHeadingEl.textContent = heading.toFixed(0) + '°';
+
+      log('M5の方位を受信: ' + heading.toFixed(1) + '°');
+        update();
+    }
+  }
+});
+
+log('M5からの方位受信を開始しました');
+log('接続完了。送受信可能です。');
 
       document.getElementById('btnBleSend').disabled = false;
 
