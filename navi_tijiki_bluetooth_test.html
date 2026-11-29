@@ -545,34 +545,34 @@ document.getElementById('btnBleConnect')
       log('サービス取得成功');
 
       // キャラクタリスティック取得
-     // HTML → M5への送信用
-  bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
-  log('送信用Characteristic取得成功');
+      // HTML → M5への送信用
+      bleChar = await service.getCharacteristic(BLE_CHAR_UUID);
+      log('送信用Characteristic取得成功');
 
-  // M5 → HTMLへの受信用
-  const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
+      // M5 → HTMLへの受信用
+      const notifyChar = await service.getCharacteristic(BLE_NOTIFY_UUID);
 
-  await notifyChar.startNotifications();
+      await notifyChar.startNotifications();
 
-  notifyChar.addEventListener('characteristicvaluechanged', (event) => {
-  const receivedData = new TextDecoder().decode(event.target.value);
+      notifyChar.addEventListener('characteristicvaluechanged', (event) => {
+        const receivedData = new TextDecoder().decode(event.target.value);
 
-  if (receivedData.startsWith('HEADING:')) {
-    const heading = parseFloat(receivedData.substring(8));
+        if (receivedData.startsWith('HEADING:')) {
+          const heading = parseFloat(receivedData.substring(8));
 
-    if (Number.isFinite(heading) && heading >= 0 && heading < 360) {
-      selfHeadingDeg = heading;
+          if (Number.isFinite(heading) && heading >= 0 && heading < 360) {
+            selfHeadingDeg = heading;
 
-      selfHeadingEl.textContent = heading.toFixed(0) + '°';
+            selfHeadingEl.textContent = heading.toFixed(0) + '°';
 
-      log('M5の方位を受信: ' + heading.toFixed(1) + '°');
-        update();
-    }
-  }
-});
+            log('M5の方位を受信: ' + heading.toFixed(1) + '°');
+            update();
+            }
+          }
+      });
 
-log('M5からの方位受信を開始しました');
-log('接続完了。送受信可能です。');
+      log('M5からの方位受信を開始しました');
+      log('接続完了。送受信可能です。');
 
       document.getElementById('btnBleSend').disabled = false;
 
@@ -580,12 +580,12 @@ log('接続完了。送受信可能です。');
       lastSentBearing = null;
       update();
 
-    }catch(e){
+      }catch(e){
 
-      log('接続失敗: ' + e.message);
+        log('接続失敗: ' + e.message);
 
-    }
-  });
+      }
+    });
 
 // 目的地方位を手動送信するボタン
 document.getElementById('btnBleSend')
