@@ -227,6 +227,8 @@
   // ---- 状態 ----
   let selfLat = null;
   let selfLng = null;
+  // M5から受信する子機自身の方位。未受信時は null。
+  let selfHeadingDeg = null;
   let targetLat = null;
   let targetLng = null;
 
@@ -536,6 +538,8 @@ document.getElementById('btnBleConnect')
 
           bleChar = null;
           lastSentBearing = null;
+          selfHeadingDeg = null;
+          selfHeadingEl.textContent = '子機から取得';
 
           document.getElementById('btnBleSend').disabled = true;
         }
