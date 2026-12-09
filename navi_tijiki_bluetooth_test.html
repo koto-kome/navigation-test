@@ -231,6 +231,9 @@
   let selfHeadingDeg = null;
   let targetLat = null;
   let targetLng = null;
+  // 矢印の回転を滑らかにつなぐための変数
+  let previousNeedleDiff = null;
+  let needleRotation = 0;
 
   let previousDiff = null;
   let displayDiff = 0;
@@ -412,17 +415,38 @@ function update(){
     return;
   }
 
- // 目的地方位と現在方位の差
-const signedDiff = (bearing - selfHeadingDeg + 540) % 360 - 180;
+  // 目的地方向と子機の向きの差（0～360度）
+  const rawDiff = (bearing - selfHeadingDeg + 360) % 360;
 
-// 表示用：絶対値
-const diff = Math.abs(signedDiff);
+  // ① 数値表示：絶対値で0～180度にする
+  const displayDiff = Math.min(rawDiff, 360 - rawDiff);
 
-// 表示
-diffDegEl.textContent = diff.toFixed(0) + '°';
+  diffDegEl.textContent = displayDiff.toFixed(0) + '°';
 
-// 矢印：左右の方向を反映
-needleWrap.style.transform = `rotate(${signedDiff}deg)`;
+  // ② 矢印：前回からの回転量を計算
+  if (previousNeedleDiff === null) {
+
+    needleRotation = rawDiff;
+
+  } else {
+
+    let change = rawDiff - previousNeedleDiff;
+
+    if (change > 180) {
+      change -= 360;
+    }
+
+    if (change < -180) {
+      change += 360;
+    }
+
+    needleRotation += change;
+  }
+
+  previousNeedleDiff = rawDiff;
+
+  // 矢印を回転
+  needleWrap.style.transform = `rotate(${needleRotation}deg)`;
 
   // 子機へ目的地方位を送信
   sendTargetBearing(bearing);
