@@ -412,32 +412,17 @@ function update(){
     return;
   }
 
-  // 目的地方位と現在方位の差を計算
-  const diff = (bearing - selfHeadingDeg + 360) % 360;
+ // 目的地方位と現在方位の差
+const signedDiff = (bearing - selfHeadingDeg + 540) % 360 - 180;
 
-  // 前回の角度との差を計算
-  if(previousDiff !== null){
-    const change = (diff - previousDiff + 540) % 360 - 180;
-    displayDiff = (displayDiff + change + 360) % 360;
-  }
+// 表示用：絶対値
+const diff = Math.abs(signedDiff);
 
-  // 今回の角度を保存
-  previousDiff = diff;
+// 表示
+diffDegEl.textContent = diff.toFixed(0) + '°';
 
-  // 前回の角度との差を計算
-  if(previousDiff !== null){
-    const change = (diff - previousDiff + 540) % 360 - 180;
-    diff = previousDiff + change;
-  }
-
-  // 今回の角度を保存
-  previousDiff = diff;
-
-  // 差分角度を表示
-  diffDegEl.textContent = displayDiff.toFixed(0) + '°';
-
-  // 針を回転
-  needleWrap.style.transform = `rotate(${displayDiff}deg)`;
+// 矢印：左右の方向を反映
+needleWrap.style.transform = `rotate(${signedDiff}deg)`;
 
   // 子機へ目的地方位を送信
   sendTargetBearing(bearing);
