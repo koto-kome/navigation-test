@@ -233,6 +233,7 @@
   let targetLng = null;
 
   let previousDiff = null;
+  let displayDiff = 0;
   
   let lastSentBearing = null;
   let sendingBearing = false;
@@ -412,7 +413,16 @@ function update(){
   }
 
   // 目的地方位と現在方位の差を計算
-  let diff = (bearing - selfHeadingDeg + 540) % 360 - 180;
+  const diff = (bearing - selfHeadingDeg + 360) % 360;
+
+  // 前回の角度との差を計算
+  if(previousDiff !== null){
+    const change = (diff - previousDiff + 540) % 360 - 180;
+    displayDiff = (displayDiff + change + 360) % 360;
+  }
+
+  // 今回の角度を保存
+  previousDiff = diff;
 
   // 前回の角度との差を計算
   if(previousDiff !== null){
@@ -424,10 +434,10 @@ function update(){
   previousDiff = diff;
 
   // 差分角度を表示
-  diffDegEl.textContent = diff.toFixed(0) + '°';
+  diffDegEl.textContent = displayDiff.toFixed(0) + '°';
 
   // 針を回転
-  needleWrap.style.transform = `rotate(${diff}deg)`;
+  needleWrap.style.transform = `rotate(${displayDiff}deg)`;
 
   // 子機へ目的地方位を送信
   sendTargetBearing(bearing);
