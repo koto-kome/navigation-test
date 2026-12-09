@@ -232,6 +232,8 @@
   let targetLat = null;
   let targetLng = null;
 
+  let previousDiff = null;
+  
   let lastSentBearing = null;
   let sendingBearing = false;
   
@@ -410,7 +412,16 @@ function update(){
   }
 
   // 目的地方位と現在方位の差を計算
-  const diff = (bearing - selfHeadingDeg + 540) % 360 - 180;
+  let diff = (bearing - selfHeadingDeg + 540) % 360 - 180;
+
+  // 前回の角度との差を計算
+  if(previousDiff !== null){
+    const change = (diff - previousDiff + 540) % 360 - 180;
+    diff = previousDiff + change;
+  }
+
+  // 今回の角度を保存
+  previousDiff = diff;
 
   // 差分角度を表示
   diffDegEl.textContent = diff.toFixed(0) + '°';
