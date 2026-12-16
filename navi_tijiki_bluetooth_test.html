@@ -7,34 +7,34 @@
 <link rel="stylesheet" href="destination-search.css">
 <script src="destination-search.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#FFFFFF;          /* 背景：白 */
-    --panel:#F2F7FA;       /* パネル：スライドの青をごく薄くした色 */
+    --panel:#E4EFF6;       /* パネル：薄い水色 */
     --panel-line:#A7C6DA;  /* 枠線：スライドの青 */
     --ink:#393D3F;         /* 文字：スライドの文字色 */
-    --muted:#667075;       /* 補助文字：青みグレー */
+    --muted:#5C666C;       /* 補助文字 */
     --lock:#A8581A;        /* 親機方向ロック：オレンジを濃くした色 */
     --self:#3F7393;        /* 自分の向き：青を濃くした色 */
     --danger:#C23B3B;      /* 警告：落ち着いた赤 */
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:'JetBrains Mono',monospace;
+    font-family:'Zen Maru Gothic',sans-serif;
     -webkit-tap-highlight-color:transparent;}
   body{min-height:100vh;padding:0 0 40px;}
 
-  .eyebrow{font-family:'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  .eyebrow{font-family:'Zen Maru Gothic',sans-serif;letter-spacing:.14em;text-transform:uppercase;
     font-size:12px;color:var(--muted);}
 
   header{padding:22px 20px 14px;border-bottom:1px solid var(--panel-line);
     display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-  header h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;
+  header h1{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:26px;
     letter-spacing:.01em;margin:2px 0 0;}
   .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;
     background:var(--danger);box-shadow:0 0 0 3px rgba(255,92,92,.15);}
-  .status-dot.on{background:var(--lock);box-shadow:0 0 0 3px rgba(255,176,32,.18);}
+  .status-dot.on{background:var(--lock);box-shadow:0 0 0 3px rgba(168,88,26,.18);}
   #statusText{font-size:12px;color:var(--muted);}
 
   main{max-width:520px;margin:0 auto;padding:0 20px;}
@@ -46,7 +46,7 @@
   .pullGlow{position:absolute;inset:0;border-radius:50%;
     box-shadow:0 0 0 0 rgba(255,176,32,0);
     transition:box-shadow .25s ease, opacity .25s ease;}
-  .pullGlow.active{box-shadow:0 0 38px 6px rgba(255,176,32,.35);}
+  .pullGlow.active{box-shadow:0 0 38px 6px rgba(247,198,156,.9);}
   .tickWrap{position:absolute;inset:0;}
   .tick{position:absolute;left:50%;top:6px;width:1px;height:10px;background:var(--panel-line);
     transform-origin:50% 134px;}
@@ -59,7 +59,7 @@
     background:var(--ink);border:2px solid var(--bg);z-index:3;}
   .center-readout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     text-align:center;pointer-events:none;}
-  .center-readout .deg{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:40px;
+  .center-readout .deg{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:40px;
     color:var(--lock);line-height:1;}
   .center-readout .label{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-top:4px;}
 
@@ -68,22 +68,22 @@
     border:1px solid var(--panel-line);border-radius:10px;overflow:hidden;margin-top:18px;}
   .cell{background:var(--panel);padding:12px 14px;}
   .cell .k{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
-    font-family:'Barlow Condensed',sans-serif;}
+    font-family:'Zen Maru Gothic',sans-serif;
   .cell .v{font-size:15px;margin-top:4px;color:var(--ink);}
   .cell .v.accent{color:var(--lock);}
 
   section.panel{margin-top:22px;border:1px solid var(--panel-line);border-radius:10px;
     background:var(--panel);padding:16px 16px 18px;}
-  section.panel h2{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;
+  section.panel h2{font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:600;
     margin:0 0 12px;letter-spacing:.02em;}
   section.panel h2 .n{color:var(--muted);margin-right:8px;}
 
   .row{display:flex;gap:10px;margin-bottom:10px;}
   .row:last-child{margin-bottom:0;}
   label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;}
-  input[type=number], input[type=text]{
-    width:100%;background:#0F1216;border:1px solid var(--panel-line);border-radius:7px;
-    padding:9px 10px;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:13px;}
+  input[type=number], input[type=text], input[type=search]{
+    width:100%;background:#FFFFFF;border:1px solid var(--panel-line);border-radius:7px;
+    padding:9px 10px;color:var(--ink);font-family:'Zen Maru Gothic',sans-serif;font-size:13px;}
   input[type=range]{
     width:100%;accent-color:var(--lock);cursor:pointer;
   }
@@ -102,11 +102,11 @@
   }
   input:focus{outline:1px solid var(--self);}
 
-  button{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.03em;
-    font-size:14px;border:1px solid var(--panel-line);background:#0F1216;color:var(--ink);
+  button{font-family:'Zen Maru Gothic',sans-serif;font-weight:600;letter-spacing:.03em;
+    font-size:14px;border:1px solid var(--panel-line);background:#FFFFFF;color:var(--ink);
     padding:10px 14px;border-radius:7px;cursor:pointer;}
   button:active{transform:translateY(1px);}
-  button.primary{background:var(--lock);border-color:var(--lock);color:#1A1400;}
+  button.primary{background:var(--lock);border-color:var(--lock);color:#FFFFFF;}
   button.ghost{background:transparent;}
   button:focus-visible{outline:2px solid var(--self);outline-offset:2px;}
   button:disabled{opacity:.4;cursor:not-allowed;}
@@ -115,9 +115,14 @@
   .hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;}
   .hint code{color:var(--self);}
   .logBox{margin-top:10px;max-height:110px;overflow:auto;font-size:11px;color:var(--muted);
-    background:#0F1216;border:1px solid var(--panel-line);border-radius:7px;padding:8px 10px;}
+    background:#FFFFFF;border:1px solid var(--panel-line);border-radius:7px;padding:8px 10px;}
   .logBox div{white-space:pre-wrap;}
 
+  .destination-search{margin-bottom:12px;}
+  .destination-search__row{display:flex;gap:10px;}
+  .destination-search__row button{white-space:nowrap;}
+  .destination-search__status,.destination-search__credit{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0;}
+  .destination-search a{color:var(--self);}
   footer{max-width:520px;margin:26px auto 0;padding:0 20px;color:var(--muted);font-size:11px;
     line-height:1.7;}
 
