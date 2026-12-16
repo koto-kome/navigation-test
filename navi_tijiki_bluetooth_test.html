@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f5f1e9;          /* 背景：ベージュ */
+    --bg:#fffbf8;          /* 背景：ベージュ */
     --panel:#E4EFF6;       /* パネル：薄い水色 */
     --panel-line:#A7C6DA;  /* 枠線：スライドの青 */
     --ink:#393D3F;         /* 文字：スライドの文字色 */
@@ -73,10 +73,10 @@
   .cell .v.accent{color:var(--lock);}
 
   section.panel{margin-top:22px;border:2px solid var(--panel-line);border-radius:10px;
-    background:var(--panel);padding:16px 16px 18px;}
-  section.panel h2{font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:600;
+    background:var(--panel);padding:16px 16px 18px;overflow:hidden}
+  section.panel h2{display: flex;align-items:baseline;gap:8px;font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:600;
     margin:0 0 12px;letter-spacing:.02em;}
-  section.panel h2 .n{color:var(--muted);margin-right:8px;}
+  section.panel h2 .n{color: var(--muted);margin-right:2px;flex-shrink:0;}
 
   .row{display:flex;gap:10px;margin-bottom:10px;}
   .row:last-child{margin-bottom:0;}
