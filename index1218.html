@@ -8,155 +8,195 @@
   <link rel="stylesheet" href="destination-search.css">
   <script src="destination-search.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  
+:root {
+  --bg: #FFFEFD;
+  --panel: #E4EFF6;
+  --panel-line: #A7C6DA;
+  --ink: #393D3F;
+  --muted: #5C666C;
+  --lock: #3F7393;
+  --self: #3F7393;
+  --danger: #C23B3B;
+}
 
-  <style>
-    :root {
-      --bg: #12151A;
-      --panel: #191D24;
-      --panel-line: #262B33;
-      --ink: #E9EAE6;
-      --muted: #7C8794;
-      --lock: #FFB020;
-      --self: #4FD1FF;
-      --danger: #FF5C5C;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+body {
+  min-height: 100vh;
+  margin: 0;
+  text-align: center;
+  padding: 30px 15px 40px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+}
 
-    body {
-      min-height: 100vh;
-      margin: 0;
-      text-align: center;
-      padding: 30px 15px 40px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'JetBrains Mono', monospace;
-    }
+h1 {
+  margin: 0 0 20px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
 
-    h1 {
-      margin: 0 0 20px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 30px;
-    }
+.box {
+  max-width: 520px;
+  background: var(--panel);
+  border: 2px solid var(--panel-line);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 15px auto;
+  text-align: left;
+  box-shadow: none;
+}
 
-    .box {
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--panel-line);
-      border-radius: 10px;
-      padding: 20px;
-      margin: 15px auto;
-      text-align: left;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    }
+.box h2,
+.connection-options h2 {
+  margin: 0 0 14px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
 
-    .box h2,
-    .connection-options h2 {
-      margin: 0 0 14px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 20px;
-    }
+.connection-options {
+  max-width: 520px;
+  margin: 24px auto 0;
+}
 
-    .connection-options {
-      max-width: 520px;
-      margin: 24px auto 0;
-    }
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--panel-line);
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-    button {
-      min-height: 48px;
-      padding: 12px 18px;
-      border: 1px solid var(--panel-line);
-      border-radius: 7px;
-      background: #0F1216;
-      color: var(--ink);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--self);
+  outline-offset: 2px;
+}
 
-    button:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--self);
-      outline-offset: 2px;
-    }
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
+button:active {
+  transform: translateY(1px);
+}
 
-    .connection-options > div {
-      display: flex;
-      gap: 10px;
-    }
+.connection-options > div {
+  display: flex;
+  gap: 10px;
+}
 
-    #wifiButton,
-    #bluetoothButton {
-      flex: 1;
-      color: #12151A;
-    }
+#bluetoothButton {
+  flex: 1;
+  color: #FFFFFF;
+  border-color: var(--lock);
+  background: var(--lock);
+}
 
-    #wifiButton {
-      border-color: var(--lock);
-      background: var(--lock);
-    }
+#status {
+  font-size: 13px;
+  margin-top: 15px;
+  color: var(--danger);
+}
 
-    #bluetoothButton {
-      border-color: var(--self);
-      background: var(--self);
-    }
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px;
+  border: 2px solid var(--panel-line);
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 14px;
+}
 
-    #status {
-      font-size: 16px;
-      margin-top: 15px;
-      color: var(--danger);
-    }
+input::placeholder {
+  color: #8A969C;
+}
 
-    input {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--panel-line);
-      border-radius: 7px;
-      background: #0F1216;
-      color: var(--ink);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-    }
+label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
 
-    input::placeholder {
-      color: var(--muted);
-    }
+.coordinates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
 
-    label {
-      display: block;
-      margin: 12px 0 6px;
-      color: var(--muted);
-      font-size: 12px;
-    }
+/* 目的地検索部分 */
+.destination-search__row {
+  display: flex;
+  gap: 8px;
+}
 
-    .coordinates {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 20px;
-    }
+.destination-search__row input {
+  min-width: 0;
+  flex: 1;
+}
 
-    @media (max-width: 420px) {
-      .coordinates {
-        grid-template-columns: 1fr;
-        gap: 0;
-      }
+.destination-search__row button {
+  flex-shrink: 0;
+  background: #3F7393;
+  border-color: #3F7393;
+  color: #FFFFFF;
+}
 
-      .connection-options > div {
-        flex-direction: column;
-      }
-    }
-  </style>
+.destination-search__status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.destination-search__results {
+  color: var(--ink);
+}
+
+.destination-search__results button {
+  background: #FFFFFF;
+  color: var(--ink);
+}
+
+.destination-search__credit {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.destination-search__credit a {
+  color: #3F7393;
+}
+
+@media (max-width: 420px) {
+  .coordinates {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .connection-options > div {
+    flex-direction: column;
+  }
+}
+
+  
 </head>
 
 <body>
