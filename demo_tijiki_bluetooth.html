@@ -1,1 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>子機ナビゲーション | Pull Compass</title>
+<link rel="stylesheet" href="destination-search.css">
+<script src="destination-search.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fffefd;--panel:#E4EFF6;--panel-line:#A7C6DA;
+  --ink:#393D3F;--muted:#5C666C;--lock:#A8581A;
+  --self:#3F7393;--danger:#C23B3B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:'Zen Maru Gothic',sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding:0 0 40px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+header{padding:22px 20px 14px;border-bottom:2px solid var(--panel-line);
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-weight:700;font-size:26px;letter-spacing:.01em;margin:2px 0 0}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;
+  background:var(--danger);box-shadow:0 0 0 3px rgba(255,92,92,.15)}
+.status-dot.on{background:var(--lock);box-shadow:0 0 0 3px rgba(168,88,26,.18)}
+#statusText{font-size:12px;color:var(--muted)}
+main{max-width:520px;margin:0 auto;padding:0 20px}
+.gaugeWrap{position:relative;display:flex;justify-content:center;padding:34px 0 10px}
+.gauge{position:relative;width:280px;height:280px}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--panel-line)}
+.pullGlow{position:absolute;inset:0;border-radius:50%;transition:box-shadow .25s ease}
+.pullGlow.active{box-shadow:0 0 38px 6px rgba(247,198,156,.9)}
+.tickWrap{position:absolute;inset:0}
+.tick{position:absolute;left:50%;top:6px;width:1px;height:10px;background:var(--panel-line);
+  transform-origin:50% 134px}
+.tick.cardinal{height:14px;background:var(--muted);width:2px}
+.needleWrap{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .15s linear}
+.needle{position:absolute;left:-9px;top:-124px;width:18px;height:124px}
+.needle svg{width:100%;height:100%;display:block}
+.hub{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;
+  border-radius:50%;background:var(--ink);border:2px solid var(--bg);z-index:3}
+.center-readout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none}
+.center-readout .deg{font-weight:700;font-size:40px;color:var(--lock);line-height:1}
+.center-readout .label{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--panel-line);
+  border:2px solid var(--panel-line);border-radius:10px;overflow:hidden;margin-top:18px}
+.cell{background:var(--panel);padding:12px 14px}
+.cell .k{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.cell .v{font-size:15px;margin-top:4px;color:var(--ink);overflow-wrap:anywhere}
+.cell .v.accent{color:var(--lock)}
+section.panel{margin-top:22px;border:2px solid var(--panel-line);border-radius:10px;
+  background:var(--panel);padding:16px 16px 18px;overflow:hidden}
+section.panel h2{display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:600;
+  margin:0 0 12px;letter-spacing:.02em}
+section.panel h2 .n{color:var(--muted);margin-right:2px;flex-shrink:0}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+input[type=number],input[type=text],input[type=search]{
+  width:100%;background:#fff;border:2px solid var(--panel-line);border-radius:7px;
+  padding:9px 10px;color:var(--ink);font-family:inherit;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--lock);cursor:pointer}
+input:focus,select:focus{outline:1px solid var(--self)}
+button,select{font-family:inherit;font-weight:600;letter-spacing:.03em;font-size:14px;
+  border:1px solid var(--panel-line);background:#fff;color:var(--ink);
+  padding:10px 14px;border-radius:7px;cursor:pointer}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--lock);border-color:var(--lock);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.logBox{margin-top:10px;max-height:130px;overflow:auto;font-size:11px;color:var(--muted);
+  background:#fff;border:1px solid var(--panel-line);border-radius:7px;padding:8px 10px}
+.logBox div{white-space:pre-wrap}
+.modeRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.modeRow select{min-width:170px}
+.demoControls{margin-top:12px;padding:12px;background:#fff;border:1px solid var(--panel-line);
+  border-radius:8px}
+.demoControls[hidden]{display:none}
+.demoAngle{font-size:28px;font-weight:700;color:var(--lock);margin:4px 0}
+.demoScale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.demoStatus{font-size:13px;font-weight:700;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.needleWrap,.pullGlow{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">子機 / Wearable Unit</div>
+    <h1>Pull Compass Navigator</h1>
+  </div>
+  <div><span class="status-dot" id="statusDot"></span><span id="statusText">センサー未起動</span></div>
+</header>
+
+<main>
+  <div class="gaugeWrap">
+    <div class="gauge">
+      <div class="pullGlow" id="pullGlow"></div>
+      <div class="ring"></div>
+      <div class="tickWrap" id="tickWrap"></div>
+      <div class="needleWrap" id="needleWrap">
+        <div class="needle">
+          <svg viewBox="0 0 18 124" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="9,0 18,38 9,30 0,38" fill="var(--lock)"/>
+            <rect x="8" y="30" width="2" height="94" fill="var(--panel-line)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hub"></div>
+      <div class="center-readout">
+        <div class="deg" id="diffDeg">--°</div>
+        <div class="label">目的地方向との差</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="cell"><div class="k" id="headingLabel">子機の向き (BMM150)</div><div class="v" id="selfHeading">子機から取得</div></div>
+    <div class="cell"><div class="k">目的地への方位 (Bearing)</div><div class="v accent" id="bearing">--°</div></div>
+    <div class="cell"><div class="k">自分の位置</div><div class="v" id="selfPos">未取得</div></div>
+    <div class="cell"><div class="k">目的地までの距離</div><div class="v" id="distance">--</div></div>
+  </div>
+
+  <section class="panel">
+    <h2><span class="n">00</span>動作モード</h2>
+    <div class="modeRow">
+      <label for="modeSelect" style="margin:0">モードを選択</label>
+      <select id="modeSelect">
+        <option value="normal">通常モード</option>
+        <option value="demo">デモモード</option>
+      </select>
+    </div>
+    <div class="demoControls" id="demoControls" hidden>
+      <label for="demoHeading">体験者が向いている方向（スタッフが操作）</label>
+      <div class="demoAngle"><span id="demoHeadingValue">0</span>°</div>
+      <input type="range" id="demoHeading" min="0" max="359" step="1" value="0">
+      <div class="demoScale"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>359°</span></div>
+      <div class="demoStatus" id="demoStatus">目的地方向との差を計算します</div>
+      <div class="hint">スライダーを動かすと、体験者の向きを仮想的に変更します。実際のBMM150の方位はデモの向きとしては使用しません。</div>
+    </div>
+    <div class="hint">通常モードはBMM150の方位を使用します。デモモードはスライダーで体験者の向きを再現します。モード切替はこの画面だけで行えます。</div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="n">01</span>センサー許可</h2>
+    <div class="btnRow"><button class="primary" id="btnStart">位置情報を開始</button></div>
+    <div class="hint">GPSで現在地を取得します。通常モードではBluetooth接続した子機のBMM150で現在の方位を取得します。</div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="n">02</span>目的地の位置</h2>
+    <div class="destination-search">
+      <label for="destinationQuery">住所・施設名</label>
+      <div class="destination-search__row">
+        <input id="destinationQuery" type="search" placeholder="例: 東京駅、新宿区西新宿2-8-1">
+        <button id="destinationSearchButton" type="button">検索</button>
+      </div>
+      <p id="destinationSearchStatus" class="destination-search__status" role="status" aria-live="polite"></p>
+      <div id="destinationResults" class="destination-search__results" aria-label="検索候補"></div>
+      <p class="destination-search__credit">住所はOpenStreetMapの検索サービスへ送信されます。非公開情報は入力しないでください。<br>地図データ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
+    </div>
+    <div class="row">
+      <div style="flex:1"><label>緯度 (lat)</label><input type="number" step="0.000001" id="targetLat" placeholder="例: 41.7687"></div>
+      <div style="flex:1"><label>経度 (lng)</label><input type="number" step="0.000001" id="targetLng" placeholder="例: 140.7288"></div>
+    </div>
+    <div class="btnRow">
+      <button id="btnUseCurrentAsTarget">今の自分の位置を目的地として設定(動作確認用)</button>
+      <button id="btnSetTarget">この座標を目的地として設定</button>
+    </div>
+    <div class="hint">実機では、親機側から緯度経度が送られてくる想定です。ここでは座標入力または住所検索で目的地を設定します。</div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="n">03</span>子機との通信 (Bluetooth)</h2>
+    <div class="btnRow">
+      <button class="primary" id="btnBleConnect">Bluetoothデバイスに接続</button>
+      <button id="btnBleSend" disabled>目的地方位を送信</button>
+    </div>
+    <div class="logBox" id="bleLog"><div>未接続</div></div>
+    <div class="hint">GPSから計算した目的地方位をBluetooth経由で子機へ送信します。デモモードでは、スライダーの仮想方位に合わせて送信値を補正し、M5側の既存の±25°判定を利用します。</div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ---- 状態 ----
+  let selfLat = null;
+  let selfLng = null;
+  let selfHeadingDeg = null; // M5から受信したBMM150のHeading
+  let targetLat = null;
+  let targetLng = null;
+  let previousNeedleDiff = null;
+  let needleRotation = 0;
+  let lastSentBearing = null;
+  let sendingBearing = false;
+  let watchId = null;
+  let bleDevice = null;
+  let bleChar = null;
+  let currentMode = 'normal';
+  let demoHeadingDeg = 0;
+
+  const destinationParams = new URLSearchParams(window.location.search);
+  const initialTargetLatValue = destinationParams.get('targetLat');
+  const initialTargetLngValue = destinationParams.get('targetLng');
+  const initialTargetLat = Number(initialTargetLatValue);
+  const initialTargetLng = Number(initialTargetLngValue);
+  if (initialTargetLatValue !== null && initialTargetLngValue !== null &&
+      Number.isFinite(initialTargetLat) && initialTargetLat >= -90 && initialTargetLat <= 90 &&
+      Number.isFinite(initialTargetLng) && initialTargetLng >= -180 && initialTargetLng <= 180) {
+    targetLat = initialTargetLat;
+    targetLng = initialTargetLng;
+    document.getElementById('targetLat').value = initialTargetLat;
+    document.getElementById('targetLng').value = initialTargetLng;
+  }
+
+  const BLE_SERVICE_UUID = 'a84f2a10-7b63-4d81-9a20-5e6f7a8b9c01';
+  const BLE_CHAR_UUID = 'a84f2a11-7b63-4d81-9a20-5e6f7a8b9c01';
+
+  // ---- DOM ----
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const selfHeadingEl = document.getElementById('selfHeading');
+  const headingLabel = document.getElementById('headingLabel');
+  const bearingEl = document.getElementById('bearing');
+  const selfPosEl = document.getElementById('selfPos');
+  const distanceEl = document.getElementById('distance');
+  const diffDegEl = document.getElementById('diffDeg');
+  const needleWrap = document.getElementById('needleWrap');
+  const pullGlow = document.getElementById('pullGlow');
+  const tickWrap = document.getElementById('tickWrap');
+  const bleLog = document.getElementById('bleLog');
+  const modeSelect = document.getElementById('modeSelect');
+  const demoControls = document.getElementById('demoControls');
+  const demoHeadingSlider = document.getElementById('demoHeading');
+  const demoHeadingValue = document.getElementById('demoHeadingValue');
+  const demoStatus = document.getElementById('demoStatus');
+
+  for (let i = 0; i < 360; i += 10) {
+    const t = document.createElement('div');
+    t.className = 'tick' + (i % 90 === 0 ? ' cardinal' : '');
+    t.style.transform = `rotate(${i}deg)`;
+    tickWrap.appendChild(t);
+  }
+
+  function log(msg) {
+    const d = document.createElement('div');
+    d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    bleLog.prepend(d);
+  }
+
+  function setStatus(on, text) {
+    statusDot.classList.toggle('on', on);
+    statusText.textContent = text;
+  }
+
+  function toRad(d) { return d * Math.PI / 180; }
+  function toDeg(r) { return r * 180 / Math.PI; }
+  function normalizeAngle(d) { return (d % 360 + 360) % 360; }
+
+  function bearingTo(lat1, lng1, lat2, lng2) {
+    const p1 = toRad(lat1), p2 = toRad(lat2), dl = toRad(lng2 - lng1);
+    const y = Math.sin(dl) * Math.cos(p2);
+    const x = Math.cos(p1) * Math.sin(p2) -
+      Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return normalizeAngle(toDeg(Math.atan2(y, x)));
+  }
+
+  function distanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const p1 = toRad(lat1), p2 = toRad(lat2);
+    const dp = toRad(lat2 - lat1), dl = toRad(lng2 - lng1);
+    const a = Math.sin(dp / 2) ** 2 +
+      Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // b-a の角度差を -180～180度で返す
+  function angleDiff(a, b) {
+    return (b - a + 540) % 360 - 180;
+  }
+
+  function getTargetBearing() {
+    if (selfLat === null || selfLng === null ||
+        targetLat === null || targetLng === null) return null;
+    return bearingTo(selfLat, selfLng, targetLat, targetLng);
+  }
+
+  // M5側の既存判定: abs(BEARING - BMM_HEADING) <= 25
+  // 通常: 目的地方位をそのまま送る
+  // デモ: 実Heading + (目的地方位 - スライダー仮想Heading) を送る
+  // これによりM5側で計算される角度差が「目的地方位 - 仮想Heading」になる
+  async function sendTargetBearing(bearing) {
+    if (!bleChar || !bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected) return;
+    if (selfHeadingDeg === null) return;
+
+    let bearingToSend = bearing;
+    if (currentMode === 'demo') {
+      bearingToSend = normalizeAngle(
+        selfHeadingDeg + angleDiff(demoHeadingDeg, bearing)
+      );
+    }
+
+    if (lastSentBearing !== null &&
+        Math.abs(angleDiff(lastSentBearing, bearingToSend)) < 0.5) return;
+    if (sendingBearing) return;
+
+    sendingBearing = true;
+    try {
+      const command = `BEARING:${bearingToSend.toFixed(1)}`;
+      await bleChar.writeValue(new TextEncoder().encode(command));
+      lastSentBearing = bearingToSend;
+      log(`M5へ送信: ${command}${currentMode === 'demo' ? ' (デモ補正)' : ''}`);
+    } catch (e) {
+      log('方位送信失敗: ' + e.message);
+    } finally {
+      sendingBearing = false;
+    }
+  }
+
+  function update() {
+    if (selfLat === null || selfLng === null) return;
+
+    selfPosEl.textContent = `${selfLat.toFixed(6)}, ${selfLng.toFixed(6)}`;
+
+    const bearing = getTargetBearing();
+    if (bearing === null) {
+      bearingEl.textContent = '目的地未設定';
+      distanceEl.textContent = '--';
+      diffDegEl.textContent = '--°';
+      demoStatus.textContent = '目的地を設定してください';
+      pullGlow.classList.remove('active');
+      return;
+    }
+
+    const dist = distanceMeters(selfLat, selfLng, targetLat, targetLng);
+    bearingEl.textContent = bearing.toFixed(1) + '°';
+    distanceEl.textContent = dist < 1000 ? dist.toFixed(0) + ' m' : (dist / 1000).toFixed(2) + ' km';
+
+    if (selfHeadingDeg === null) {
+      diffDegEl.textContent = '--°';
+      if (currentMode === 'demo') {
+        demoStatus.textContent = 'M5からHeadingを受信するとデモ操作できます';
+      }
+      return;
+    }
+
+    // 画面表示用の向き。デモではスライダー値、通常ではBMM150値
+    const displayedHeading = currentMode === 'demo' ? demoHeadingDeg : selfHeadingDeg;
+    const rawDiff = normalizeAngle(bearing - displayedHeading);
+    const absoluteDiff = Math.min(rawDiff, 360 - rawDiff);
+    diffDegEl.textContent = absoluteDiff.toFixed(0) + '°';
+
+    if (previousNeedleDiff === null || previousNeedleDiff === undefined) {
+      needleRotation = rawDiff;
+    } else {
+      let change = rawDiff - previousNeedleDiff;
+      if (change > 180) change -= 360;
+      if (change < -180) change += 360;
+      needleRotation += change;
+    }
+    previousNeedleDiff = rawDiff;
+    needleWrap.style.transform = `rotate(${needleRotation}deg)`;
+
+    const inRange = absoluteDiff <= 25;
+    pullGlow.classList.toggle('active', inRange);
+    if (currentMode === 'demo') {
+      demoStatus.textContent = inRange
+        ? '目的地方向を向いています（振動 ON）'
+        : '目的地方向からずれています（振動 OFF）';
+      demoStatus.style.color = inRange ? 'var(--lock)' : 'var(--muted)';
+    }
+
+    // 目的地方位を送信。デモモードでは仮想方位に合わせて送信値を補正
+    sendTargetBearing(bearing);
+  }
+
+  function startSensors() {
+    if (!navigator.geolocation) {
+      setStatus(false, 'この端末は位置情報に対応していません');
+      return;
+    }
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+
+    watchId = navigator.geolocation.watchPosition(pos => {
+      selfLat = pos.coords.latitude;
+      selfLng = pos.coords.longitude;
+      setStatus(true, `GPS取得中 (精度 ±${pos.coords.accuracy.toFixed(0)}m)`);
+      update();
+    }, err => {
+      setStatus(false, '位置情報エラー: ' + err.message);
+    }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+  }
+
+  // ---- モード切替 ----
+  function changeMode(mode) {
+    currentMode = mode;
+    demoControls.hidden = mode !== 'demo';
+    headingLabel.textContent = mode === 'demo' ? '子機の向き (仮想方位)' : '子機の向き (BMM150)';
+    selfHeadingEl.textContent = mode === 'demo'
+      ? `${demoHeadingDeg.toFixed(0)}° (スライダー)`
+      : (selfHeadingDeg === null ? '子機から取得' : selfHeadingDeg.toFixed(1) + '°');
+    previousNeedleDiff = null;
+    needleRotation = 0;
+    lastSentBearing = null; // モード切替後、必ず新しい値を送る
+    update();
+    log(mode === 'demo' ? 'デモモードに切り替えました' : '通常モードに切り替えました');
+  }
+
+  modeSelect.addEventListener('change', () => changeMode(modeSelect.value));
+
+  demoHeadingSlider.addEventListener('input', () => {
+    demoHeadingDeg = Number(demoHeadingSlider.value);
+    demoHeadingValue.textContent = String(demoHeadingDeg);
+    if (currentMode === 'demo') {
+      selfHeadingEl.textContent = `${demoHeadingDeg}° (スライダー)`;
+      update();
+    }
+  });
+
+  document.getElementById('btnStart').addEventListener('click', startSensors);
+
+  document.getElementById('btnUseCurrentAsTarget').addEventListener('click', () => {
+    if (selfLat === null) {
+      alert('先に位置情報を開始してください');
+      return;
+    }
+    targetLat = selfLat;
+    targetLng = selfLng;
+    document.getElementById('targetLat').value = selfLat.toFixed(6);
+    document.getElementById('targetLng').value = selfLng.toFixed(6);
+    lastSentBearing = null;
+    update();
+  });
+
+  document.getElementById('btnSetTarget').addEventListener('click', () => {
+    const la = parseFloat(document.getElementById('targetLat').value);
+    const ln = parseFloat(document.getElementById('targetLng').value);
+    if (!Number.isFinite(la) || !Number.isFinite(ln) ||
+        la < -90 || la > 90 || ln < -180 || ln > 180) {
+      alert('正しい緯度・経度を入力してください');
+      return;
+    }
+    targetLat = la;
+    targetLng = ln;
+    lastSentBearing = null;
+    update();
+  });
+
+  // ---- Web Bluetooth ----
+  document.getElementById('btnBleConnect').addEventListener('click', async () => {
+    if (!navigator.bluetooth) {
+      log('この端末/ブラウザはWeb Bluetooth非対応です');
+      return;
+    }
+
+    try {
+      bleDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [BLE_SERVICE_UUID]
+      });
+
+      bleDevice.addEventListener('gattserverdisconnected', () => {
+        log('Bluetooth接続を切断しました');
+        bleChar = null;
+        lastSentBearing = null;
+        selfHeadingDeg = null;
+        selfHeadingEl.textContent = currentMode === 'demo'
+          ? `${demoHeadingDeg}° (スライダー)` : '子機から取得';
+        document.getElementById('btnBleSend').disabled = true;
+        setStatus(false, 'Bluetooth未接続');
+      });
+
+      log('デバイス選択: ' + (bleDevice.name || 'unknown'));
+      const server = await bleDevice.gatt.connect();
+      log('GATT接続成功');
+
+      const services = await server.getPrimaryServices();
+      log('取得できたService数: ' + services.length);
+      const service = services.find(s => s.uuid.toLowerCase() === BLE_SERVICE_UUID.toLowerCase());
+      if (!service) throw new Error('指定したServiceが見つかりません');
+
+      const characteristics = await service.getCharacteristics();
+      for (const c of characteristics) {
+        log('Characteristic: ' + c.uuid + ' / Notify: ' + c.properties.notify + ' / Write: ' + c.properties.write);
+      }
+      bleChar = characteristics.find(c => c.uuid.toLowerCase() === BLE_CHAR_UUID.toLowerCase());
+      if (!bleChar) throw new Error('目的のCharacteristicが見つかりません');
+
+      await bleChar.startNotifications();
+      log('Notify開始成功');
+
+      bleChar.addEventListener('characteristicvaluechanged', event => {
+        const value = new TextDecoder().decode(event.target.value);
+        if (value.startsWith('HEADING:')) {
+          const heading = parseFloat(value.substring(8));
+          if (Number.isFinite(heading)) {
+            selfHeadingDeg = normalizeAngle(heading);
+            if (currentMode === 'normal') {
+              selfHeadingEl.textContent = selfHeadingDeg.toFixed(1) + '°';
+            } else {
+              selfHeadingEl.textContent = `${demoHeadingDeg}° (スライダー)`;
+            }
+            update();
+          }
+        }
+      });
+
+      log('接続完了。M5からの方位受信を開始しました');
+      document.getElementById('btnBleSend').disabled = false;
+      lastSentBearing = null;
+      update();
+      setStatus(true, 'Bluetooth接続中');
+    } catch (e) {
+      log('接続失敗: ' + e.name + ' / ' + e.message);
+    }
+  });
+
+  document.getElementById('btnBleSend').addEventListener('click', () => {
+    const bearing = getTargetBearing();
+    if (bearing === null) {
+      log('現在地または目的地が設定されていません');
+      return;
+    }
+    sendTargetBearing(bearing);
+  });
+
+  // 初期表示
+  changeMode('normal');
+})();
+</script>
+</body>
+</html>
 
