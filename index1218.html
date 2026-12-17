@@ -207,7 +207,7 @@ label {
     <div class="destination-search">
       <label for="destinationQuery">住所・施設名</label>
       <div class="destination-search__row">
-        <input id="destinationQuery" type="search" placeholder="例: 東京駅、新宿区西新宿2-8-1">
+        <input id="destinationQuery" type="search" placeholder="例: 公立はこだて未来大学">
         <button id="destinationSearchButton" type="button">検索</button>
       </div>
       <p id="destinationSearchStatus" class="destination-search__status" role="status" aria-live="polite"></p>
@@ -257,7 +257,7 @@ label {
         targetLat: String(latitude),
         targetLng: String(longitude)
       });
-      window.location.href = `${page}?${params.toString()};
+      window.location.href = ${page}?${params.toString()};
     }
 
     //document.getElementById("wifiButton").addEventListener("click", () => {
