@@ -10,66 +10,66 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
   
+  <style>
+  :root {
+    --bg: #FFFEFD;
+    --panel: #E4EFF6;
+    --panel-line: #A7C6DA;
+    --ink: #393D3F;
+    --muted: #5C666C;
+    --lock: #3F7393;
+    --self: #3F7393;
+    --danger: #C23B3B;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
   
-:root {
-  --bg: #FFFEFD;
-  --panel: #E4EFF6;
-  --panel-line: #A7C6DA;
-  --ink: #393D3F;
-  --muted: #5C666C;
-  --lock: #3F7393;
-  --self: #3F7393;
-  --danger: #C23B3B;
-}
+  body {
+    min-height: 100vh;
+    margin: 0;
+    text-align: center;
+    padding: 30px 15px 40px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Zen Maru Gothic', sans-serif;
+  }
 
-* {
-  box-sizing: border-box;
-}
+  h1 {
+    margin: 0 0 20px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+  }
 
-body {
-  min-height: 100vh;
-  margin: 0;
-  text-align: center;
-  padding: 30px 15px 40px;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Zen Maru Gothic', sans-serif;
-}
+  .box {
+    max-width: 520px;
+    background: var(--panel);
+    border: 2px solid var(--panel-line);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px auto;
+    text-align: left;
+    box-shadow: none;
+  }
 
-h1 {
-  margin: 0 0 20px;
-  font-family: 'Zen Maru Gothic', sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-}
+  .box h2,
+  .connection-options h2 {
+    margin: 0 0 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+  }
 
-.box {
-  max-width: 520px;
-  background: var(--panel);
-  border: 2px solid var(--panel-line);
-  border-radius: 10px;
-  padding: 20px;
-  margin: 15px auto;
-  text-align: left;
-  box-shadow: none;
-}
+  .connection-options {
+    max-width: 520px;
+    margin: 24px auto 0;
+  }
 
-.box h2,
-.connection-options h2 {
-  margin: 0 0 14px;
-  font-family: 'Zen Maru Gothic', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.connection-options {
-  max-width: 520px;
-  margin: 24px auto 0;
-}
-
-button {
-  min-height: 44px;
-  padding: 10px 16px;
+  button {
+    min-height: 44px;
+    padding: 10px 16px;
   border: 1px solid var(--panel-line);
   border-radius: 7px;
   background: #FFFFFF;
@@ -160,7 +160,7 @@ label {
   border-color: #3F7393;
   color: #FFFFFF;
 }
-
+      
 .destination-search__status {
   color: var(--muted);
   font-size: 12px;
@@ -195,6 +195,7 @@ label {
     flex-direction: column;
   }
 }
+</style>
 
   
 </head>
